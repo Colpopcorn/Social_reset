@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Social Reset</title>
+  <style>
+    :root{
+      /* Pastel palette (light) */
+      --bg: #f6f7ff;
+      --card: rgba(255,255,255,.72);
+      --card2: rgba(255,255,255,.58);
+      --stroke: rgba(37, 44, 74, .10);
+      --text: #1a1f2e;
+      --muted: rgba(26,31,46,.62);
+
+      --accent: #7c6cff;     /* periwinkle */
+      --accent2: #22c7a9;    /* mint */
+      --warn: #ff5a87;       /* soft pink-red */
+      --soft: rgba(124,108,255,.10);
+
+      --shadow: 0 18px 40px rgba(27, 33, 54, .12);
+      --radius: 18px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(900px 600px at 15% 10%, rgba(124,108,255,.18), transparent 60%),
+        radial-gradient(900px 600px at 85% 15%, rgba(34,199,169,.14), transparent 60%),
+        radial-gradient(900px 600px at 70% 80%, rgba(255,90,135,.12), transparent 55%),
+        var(--bg);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+      letter-spacing: -0.01em;
+      line-height:1.25;
+    }
+
+    .wrap{ max-width: 980px; margin: 0 auto; padding: 26px 18px 40px; }
+    .topbar{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap;
+      margin-bottom: 14px;
+    }
+    h1{ margin:0; font-size: 22px; font-weight: 740; }
+    .sub{ margin:6px 0 0; color:var(--muted); font-size: 13.5px; max-width: 68ch; }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border:1px solid var(--stroke);
+      background: var(--card);
+      box-shadow: 0 10px 26px rgba(27, 33, 54, .08);
+      backdrop-filter: blur(10px);
+      font-size: 13px;
+      color: var(--muted);
+      user-select:none;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:999px;
+      background: rgba(0,0,0,.12);
+      box-shadow: 0 0 0 3px rgba(0,0,0,.06);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    @media (max-width: 900px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      border-radius: var(--radius);
+      border: 1px solid var(--stroke);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      padding: 16px;
+    }
+    .cardTitle{
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      margin-bottom: 10px;
+    }
+    .cardTitle h2{ margin:0; font-size: 15px; font-weight: 760; color: rgba(26,31,46,.88); }
+    .hint{ color: var(--muted); font-size: 12.5px; }
+
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 520px){
+      .stats{ grid-template-columns: 1fr; }
+    }
+    .stat{
+      border-radius: 16px;
+      border: 1px solid var(--stroke);
+      background: var(--card2);
+      padding: 12px 12px 10px;
+    }
+    .label{ color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .value{ font-size: 18px; font-weight: 780; letter-spacing:-0.02em; }
+    .tiny{ color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+    .actions{ display:flex; gap: 10px; flex-wrap:wrap; margin-top: 12px; }
+    button{
+      border:0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 760;
+      cursor:pointer;
+      transition: transform .05s ease, filter .15s ease, opacity .15s ease;
+      user-select:none;
+      font-family: inherit;
+    }
+    button:active{ transform: translateY(1px); }
+    button:disabled{ opacity: .45; cursor:not-allowed; }
+    .primary{
+      background: linear-gradient(135deg, rgba(124,108,255,1), rgba(124,108,255,.78));
+      color: white;
+      box-shadow: 0 10px 22px rgba(124,108,255,.25);
+    }
+    .danger{
+      background: linear-gradient(135deg, rgba(255,90,135,1), rgba(255,90,135,.78));
+      color: white;
+      box-shadow: 0 10px 22px rgba(255,90,135,.20);
+      min-width: 220px;
+      position: relative;
+      overflow:hidden;
+    }
+    .danger .fill{
+      position:absolute; inset:0;
+      background: rgba(255,255,255,.20);
+      transform: translateX(-100%);
+      transition: transform .05s linear;
+      pointer-events:none;
+    }
+    .ghost{
+      background: rgba(255,255,255,.0);
+      color: rgba(26,31,46,.78);
+      border: 1px solid var(--stroke);
+    }
+    .row{ display:flex; gap: 10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .detail{ margin-top: 10px; color: var(--muted); font-size: 13px; }
+
+    /* Goal Mode */
+    .goalRow{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    select{
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.7);
+      font-weight: 650;
+      color: rgba(26,31,46,.86);
+      outline:none;
+    }
+    .progressOuter{
+      margin-top: 10px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.55);
+      overflow:hidden;
+    }
+    .progressInner{
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(34,199,169,1), rgba(124,108,255,1));
+      border-radius: 999px;
+      transition: width .25s ease;
+    }
+    .goalMeta{
+      margin-top: 8px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    /* Reason buttons */
+    .reasons{ display:flex; gap:8px; flex-wrap:wrap; margin-top: 10px; }
+    .chip{
+      padding: 9px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.65);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: rgba(26,31,46,.82);
+      cursor:pointer;
+      user-select:none;
+      transition: transform .05s ease, filter .15s ease;
+    }
+    .chip:active{ transform: translateY(1px); }
+    .chip.selected{
+      border-color: rgba(124,108,255,.35);
+      background: rgba(124,108,255,.12);
+      color: rgba(40, 33, 120, .92);
+    }
+
+    textarea{
+      width:100%;
+      margin-top: 10px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.7);
+      resize: vertical;
+      min-height: 46px;
+      max-height: 140px;
+      outline: none;
+      font-family: inherit;
+      color: rgba(26,31,46,.88);
+      font-size: 13.5px;
+    }
+
+    /* History */
+    .historyList{ list-style:none; padding:0; margin:0; }
+    .historyList li{
+      padding: 12px 0;
+      border-top: 1px solid var(--stroke);
+      display:flex;
+      justify-content:space-between;
+      gap: 12px;
+      flex-wrap:wrap;
+    }
+    .histMain{ font-weight: 780; }
+    .histMeta{ color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .histNote{ color: rgba(26,31,46,.78); font-size: 12.5px; margin-top: 6px; }
+    .empty{ color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+    /* Chart */
+    canvas{
+      width: 100%;
+      height: 210px;
+      border-radius: 16px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.55);
+    }
+
+    .footerActions{ display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>Social Reset</h1>
+        <p class="sub">
+          Strict mode: if you open social media at all, that counts. Start a streak when you stop.
+          When you slip, <b>hold the relapse button for 3 seconds</b> to log it.
+        </p>
+      </div>
+      <div class="pill" id="statusPill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Loading…</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left: tracker + goal -->
+      <div class="card">
+        <div class="cardTitle">
+          <h2>Streak</h2>
+          <span class="hint" id="startedLine">—</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="label">Current</div>
+            <div class="value" id="currentStreak">—</div>
+            <div class="tiny" id="currentSub">—</div>
+          </div>
+          <div class="stat">
+            <div class="label">Best</div>
+            <div class="value" id="bestStreak">—</div>
+            <div class="tiny">All-time best</div>
+          </div>
+          <div class="stat">
+            <div class="label">Last</div>
+            <div class="value" id="lastStreak">—</div>
+            <div class="tiny">Most recent</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="quitBtn">I quit (start streak)</button>
+
+          <button class="danger" id="relapseBtn">
+            <span class="fill" id="relapseFill"></span>
+            <span id="relapseLabel">Hold 3s to log relapse</span>
+          </button>
+
+          <button class="ghost" id="undoBtn">Undo last relapse</button>
+        </div>
+
+        <div class="detail" id="detailLine">Press “I quit” to start tracking.</div>
+
+        <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--stroke);">
+          <div class="cardTitle" style="margin-bottom:6px;">
+            <h2>Goal mode</h2>
+            <span class="hint">Progress toward a clean streak</span>
+          </div>
+
+          <div class="goalRow">
+            <label class="hint" for="goalSelect" style="font-weight:700;">Goal:</label>
+            <select id="goalSelect">
+              <option value="7">7 days</option>
+              <option value="14">14 days</option>
+              <option value="30" selected>30 days</option>
+              <option value="60">60 days</option>
+            </select>
+            <span class="pill" id="goalPill">—</span>
+          </div>
+
+          <div class="progressOuter" aria-label="goal progress">
+            <div class="progressInner" id="goalProgress"></div>
+          </div>
+
+          <div class="goalMeta">
+            <span id="goalLeft">—</span>
+            <span id="goalEta">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: relapse reason + chart -->
+      <div class="card">
+        <div class="cardTitle">
+          <h2>Relapse reason (optional)</h2>
+          <span class="hint">Tap one to tag your next relapse log</span>
+        </div>
+
+        <div class="reasons" id="reasons">
+          <div class="chip" data-reason="Bored">Bored</div>
+          <div class="chip" data-reason="Stressed">Stressed</div>
+          <div class="chip" data-reason="Procrastinating">Procrastinating</div>
+          <div class="chip" data-reason="Lonely">Lonely</div>
+          <div class="chip" data-reason="Habit">Habit</div>
+          <div class="chip" data-reason="Work break">Work break</div>
+          <div class="chip" data-reason="Other">Other</div>
+        </div>
+
+        <textarea id="note" placeholder="Optional note (e.g., “Instagram after lunch while tired”)."></textarea>
+
+        <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--stroke);">
+          <div class="cardTitle">
+            <h2>Relapses by time of day</h2>
+            <span class="hint">Based on your history</span>
+          </div>
+          <canvas id="chart" width="900" height="300"></canvas>
+          <div class="detail">This chart updates automatically after each relapse.</div>
+        </div>
+      </div>
+
+      <!-- Bottom left: history -->
+      <div class="card">
+        <div class="cardTitle">
+          <h2>History</h2>
+          <span class="hint">Newest first</span>
+        </div>
+        <ul class="historyList" id="history"></ul>
+        <div class="empty" id="emptyHistory" style="display:none;">No relapses logged yet.</div>
+
+        <div class="footerActions">
+          <button class="ghost" id="exportBtn">Export JSON</button>
+          <button class="ghost" id="resetBtn">Reset everything</button>
+        </div>
+      </div>
+
+      <!-- Bottom right: helper -->
+      <div class="card">
+        <div class="cardTitle">
+          <h2>Strict rule</h2>
+          <span class="hint">No negotiations</span>
+        </div>
+        <div class="detail" style="margin-top:0;">
+          If you opened social media, you log it — even for 2 seconds. That’s the entire point.
+          This app is not here to judge you; it’s here to give you clean data.
+        </div>
+        <div class="detail">
+          Best use: keep this tab bookmarked and open it first thing in the morning.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Storage ----------
+    // KEY: "sm_reset_v2"
+    // state = {
+    //   streakStartMs: number|null,
+    //   bestDurationMs: number,
+    //   lastDurationMs: number,
+    //   history: [{ startMs, endMs, durationMs, reason, note }],
+    //   lastRelapseBackup: { streakStartMsBefore, entry } | null,
+    //   goalDays: number
+    //   pendingReason: string|null,
+    //   pendingNote: string
+    // }
+    const KEY = "sm_reset_v2";
+
+    const els = {
+      statusPill: document.getElementById("statusPill"),
+      statusDot: document.getElementById("statusDot"),
+      statusText: document.getElementById("statusText"),
+
+      startedLine: document.getElementById("startedLine"),
+      currentStreak: document.getElementById("currentStreak"),
+      currentSub: document.getElementById("currentSub"),
+      bestStreak: document.getElementById("bestStreak"),
+      lastStreak: document.getElementById("lastStreak"),
+      detailLine: document.getElementById("detailLine"),
+
+      quitBtn: document.getElementById("quitBtn"),
+      relapseBtn: document.getElementById("relapseBtn"),
+      relapseLabel: document.getElementById("relapseLabel"),
+      relapseFill: document.getElementById("relapseFill"),
+      undoBtn: document.getElementById("undoBtn"),
+
+      reasons: document.getElementById("reasons"),
+      note: document.getElementById("note"),
+
+      goalSelect: document.getElementById("goalSelect"),
+      goalPill: document.getElementById("goalPill"),
+      goalProgress: document.getElementById("goalProgress"),
+      goalLeft: document.getElementById("goalLeft"),
+      goalEta: document.getElementById("goalEta"),
+
+      chart: document.getElementById("chart"),
+      history: document.getElementById("history"),
+      emptyHistory: document.getElementById("emptyHistory"),
+
+      exportBtn: document.getElementById("exportBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+    };
+
+    function defaultState(){
+      return {
+        streakStartMs: null,
+        bestDurationMs: 0,
+        lastDurationMs: 0,
+        history: [],
+        lastRelapseBackup: null,
+        goalDays: 30,
+        pendingReason: null,
+        pendingNote: ""
+      };
+    }
+
+    function loadState(){
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return defaultState();
+      try{
+        const s = JSON.parse(raw);
+        return {
+          streakStartMs: typeof s.streakStartMs === "number" ? s.streakStartMs : null,
+          bestDurationMs: typeof s.bestDurationMs === "number" ? s.bestDurationMs : 0,
+          lastDurationMs: typeof s.lastDurationMs === "number" ? s.lastDurationMs : 0,
+          history: Array.isArray(s.history) ? s.history : [],
+          lastRelapseBackup: s.lastRelapseBackup ?? null,
+          goalDays: typeof s.goalDays === "number" ? s.goalDays : 30,
+          pendingReason: typeof s.pendingReason === "string" ? s.pendingReason : null,
+          pendingNote: typeof s.pendingNote === "string" ? s.pendingNote : ""
+        };
+      }catch{
+        return defaultState();
+      }
+    }
+
+    function saveState(state){
+      localStorage.setItem(KEY, JSON.stringify(state));
+    }
+
+    // ---------- Formatting ----------
+    function pad2(n){ return String(n).padStart(2,"0"); }
+
+    function formatDuration(ms){
+      if(!ms || ms < 0) return "0d 0h";
+      const totalSeconds = Math.floor(ms/1000);
+      const totalMinutes = Math.floor(totalSeconds/60);
+      const totalHours = Math.floor(totalMinutes/60);
+      const days = Math.floor(totalHours/24);
+      const hours = totalHours % 24;
+      const minutes = totalMinutes % 60;
+
+      if(days === 0) return `${hours}h ${pad2(minutes)}m`;
+      return `${days}d ${hours}h`;
+    }
+
+    function formatFull(ms){
+      if(!ms || ms < 0) return "0h 00m";
+      const totalSeconds = Math.floor(ms/1000);
+      const totalMinutes = Math.floor(totalSeconds/60);
+      const totalHours = Math.floor(totalMinutes/60);
+      const days = Math.floor(totalHours/24);
+      const hours = totalHours % 24;
+      const minutes = totalMinutes % 60;
+      return `${days}d ${hours}h ${pad2(minutes)}m`;
+    }
+
+    function formatDateTime(ms){
+      return new Date(ms).toLocaleString();
+    }
+
+    function msToDays(ms){
+      return ms / (1000*60*60*24);
+    }
+
+    // ---------- Core actions ----------
+    function startStreak(){
+      const state = loadState();
+      if(state.streakStartMs) return;
+      state.streakStartMs = Date.now();
+      state.lastRelapseBackup = null;
+      saveState(state);
+      render();
+    }
+
+    function logRelapse(){
+      const state = loadState();
+      if(!state.streakStartMs) return;
+
+      const endMs = Date.now();
+      const durationMs = endMs - state.streakStartMs;
+
+      const entry = {
+        startMs: state.streakStartMs,
+        endMs,
+        durationMs,
+        reason: state.pendingReason ?? "",
+        note: (state.pendingNote ?? "").trim()
+      };
+
+      state.lastRelapseBackup = {
+        streakStartMsBefore: state.streakStartMs,
+        entry
+      };
+
+      state.lastDurationMs = durationMs;
+      if(durationMs > state.bestDurationMs) state.bestDurationMs = durationMs;
+      state.history.unshift(entry);
+
+      // reset streak
+      state.streakStartMs = null;
+
+      // clear pending tags after logging
+      state.pendingReason = null;
+      state.pendingNote = "";
+      saveState(state);
+
+      // clear UI selections immediately
+      clearReasonUI();
+      els.note.value = "";
+
+      render();
+    }
+
+    function undoLastRelapse(){
+      const state = loadState();
+      const backup = state.lastRelapseBackup;
+      if(!backup) return;
+
+      const first = state.history[0];
+      if(first && first.startMs === backup.entry.startMs && first.endMs === backup.entry.endMs){
+        state.history.shift();
+      }
+
+      state.streakStartMs = backup.streakStartMsBefore;
+
+      // recompute best/last
+      state.bestDurationMs = state.history.reduce((m,e)=>Math.max(m,e.durationMs),0);
+      state.lastDurationMs = state.history[0]?.durationMs ?? 0;
+
+      state.lastRelapseBackup = null;
+      saveState(state);
+      render();
+    }
+
+    function resetAll(){
+      if(!confirm("Reset everything? This clears streak + history.")) return;
+      localStorage.removeItem(KEY);
+      // reset UI
+      clearReasonUI();
+      els.note.value = "";
+      render();
+    }
+
+    function exportJSON(){
+      const state = loadState();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "social-reset-data.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // ---------- Relapse reason selection ----------
+    function clearReasonUI(){
+      [...els.reasons.querySelectorAll(".chip")].forEach(c=>c.classList.remove("selected"));
+    }
+
+    function setPendingReason(reason){
+      const state = loadState();
+      state.pendingReason = reason;
+      saveState(state);
+    }
+
+    function setPendingNote(note){
+      const state = loadState();
+      state.pendingNote = note;
+      saveState(state);
+    }
+
+    els.reasons.addEventListener("click", (e)=>{
+      const chip = e.target.closest(".chip");
+      if(!chip) return;
+      const reason = chip.dataset.reason;
+
+      // toggle selection
+      const already = chip.classList.contains("selected");
+      clearReasonUI();
+      if(!already){
+        chip.classList.add("selected");
+        setPendingReason(reason);
+      }else{
+        setPendingReason(null);
+      }
+      renderStatusOnly(); // keep UI responsive
+    });
+
+    els.note.addEventListener("input", ()=>{
+      setPendingNote(els.note.value);
+    });
+
+    // ---------- Upgrade 1: Hold-to-log relapse ----------
+    let holdTimer = null;
+    let holdStart = 0;
+
+    function setHoldProgress(msHeld){
+      const pct = Math.min(100, Math.floor((msHeld / 3000) * 100));
+      els.relapseLabel.textContent = pct >= 100 ? "Relapse logged" : `Hold… ${pct}%`;
+      els.relapseFill.style.transform = `translateX(${pct - 100}%)`; // -100% to 0%
+    }
+
+    function resetHoldUI(){
+      els.relapseLabel.textContent = "Hold 3s to log relapse";
+      els.relapseFill.style.transform = "translateX(-100%)";
+    }
+
+    function startHold(e){
+      const state = loadState();
+      if(!state.streakStartMs) return;
+      e.preventDefault();
+
+      if(holdTimer) return;
+      holdStart = Date.now();
+      setHoldProgress(0);
+
+      holdTimer = setInterval(()=>{
+        const ms = Date.now() - holdStart;
+        setHoldProgress(ms);
+        if(ms >= 3000){
+          clearInterval(holdTimer);
+          holdTimer = null;
+          logRelapse();
+          setTimeout(resetHoldUI, 1200);
+        }
+      }, 50);
+    }
+
+    function endHold(e){
+      if(!holdTimer) return;
+      e.preventDefault();
+      clearInterval(holdTimer);
+      holdTimer = null;
+      resetHoldUI();
+    }
+
+    // Mouse + touch
+    els.relapseBtn.addEventListener("mousedown", startHold);
+    els.relapseBtn.addEventListener("touchstart", startHold, { passive:false });
+    els.relapseBtn.addEventListener("mouseup", endHold);
+    els.relapseBtn.addEventListener("mouseleave", endHold);
+    els.relapseBtn.addEventListener("touchend", endHold);
+    els.relapseBtn.addEventListener("touchcancel", endHold);
+
+    // ---------- Goal mode ----------
+    function updateGoalDays(days){
+      const state = loadState();
+      state.goalDays = days;
+      saveState(state);
+      render();
+    }
+
+    els.goalSelect.addEventListener("change", ()=>{
+      updateGoalDays(Number(els.goalSelect.value));
+    });
+
+    // ---------- Chart: relapses by hour ----------
+    function getHourlyCounts(history){
+      const counts = new Array(24).fill(0);
+      for(const e of history){
+        const h = new Date(e.endMs).getHours(); // relapse time
+        counts[h] += 1;
+      }
+      return counts;
+    }
+
+    function drawChart(){
+      const state = loadState();
+      const ctx = els.chart.getContext("2d");
+      const w = els.chart.width;
+      const h = els.chart.height;
+
+      ctx.clearRect(0,0,w,h);
+
+      // nice background grid
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(255,255,255,0.0)";
+      ctx.fillRect(0,0,w,h);
+
+      const padding = { l: 44, r: 18, t: 18, b: 34 };
+      const innerW = w - padding.l - padding.r;
+      const innerH = h - padding.t - padding.b;
+
+      // data
+      const counts = getHourlyCounts(state.history);
+      const max = Math.max(1, ...counts);
+
+      // grid lines
+      ctx.strokeStyle = "rgba(37,44,74,0.10)";
+      ctx.lineWidth = 1;
+
+      for(let i=0;i<=4;i++){
+        const y = padding.t + (innerH * i/4);
+        ctx.beginPath();
+        ctx.moveTo(padding.l, y);
+        ctx.lineTo(padding.l + innerW, y);
+        ctx.stroke();
+      }
+
+      // bars
+      const barGap = 6;
+      const barW = (innerW - barGap*23)/24;
+
+      for(let i=0;i<24;i++){
+        const x = padding.l + i*(barW + barGap);
+        const barH = (counts[i]/max) * (innerH-6);
+        const y = padding.t + innerH - barH;
+
+        // pastel gradient-ish by alpha
+        ctx.fillStyle = "rgba(124,108,255,0.35)";
+        ctx.fillRect(x, y, barW, barH);
+
+        ctx.fillStyle = "rgba(34,199,169,0.22)";
+        ctx.fillRect(x, y + barH*0.45, barW, barH*0.55);
+
+        // top rounding illusion: draw a small cap
+        ctx.fillStyle = "rgba(255,255,255,0.40)";
+        ctx.fillRect(x, y, barW, Math.min(6, barH));
+      }
+
+      // axes labels
+      ctx.fillStyle = "rgba(26,31,46,0.70)";
+      ctx.font = "12px ui-sans-serif, system-ui";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for(let i=0;i<=4;i++){
+        const v = Math.round(max * (1 - i/4));
+        const y = padding.t + (innerH * i/4);
+        ctx.fillText(String(v), padding.l - 10, y);
+      }
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const tickHours = [0, 6, 12, 18, 23];
+      for(const th of tickHours){
+        const x = padding.l + th*(barW + barGap) + barW/2;
+        ctx.fillText(`${th}:00`, x, padding.t + innerH + 10);
+      }
+
+      ctx.restore();
+    }
+
+    // ---------- Render ----------
+    function renderStatusOnly(){
+      const state = loadState();
+      const active = typeof state.streakStartMs === "number";
+
+      els.statusText.textContent = active ? "Streak active" : "No active streak";
+      els.statusDot.style.background = active ? "rgba(34,199,169,1)" : "rgba(255,90,135,.9)";
+      els.statusDot.style.boxShadow = active
+        ? "0 0 0 3px rgba(34,199,169,.16)"
+        : "0 0 0 3px rgba(255,90,135,.14)";
+    }
+
+    function render(){
+      const state = loadState();
+      const now = Date.now();
+      const active = typeof state.streakStartMs === "number";
+
+      renderStatusOnly();
+
+      // Streak stats
+      els.bestStreak.textContent = formatDuration(state.bestDurationMs);
+      els.lastStreak.textContent = formatDuration(state.lastDurationMs);
+
+      if(active){
+        const ms = now - state.streakStartMs;
+        els.currentStreak.textContent = formatDuration(ms);
+        els.currentSub.textContent = formatFull(ms);
+        els.startedLine.textContent = `Started: ${formatDateTime(state.streakStartMs)}`;
+        els.detailLine.textContent = "Strict mode: if you open social media, log it.";
+      }else{
+        els.currentStreak.textContent = "—";
+        els.currentSub.textContent = "—";
+        els.startedLine.textContent = "Not started";
+        els.detailLine.textContent = "Press “I quit” to start a streak.";
+      }
+
+      // Buttons
+      els.quitBtn.disabled = active;
+      els.relapseBtn.disabled = !active;
+      els.undoBtn.disabled = !state.lastRelapseBackup;
+      if(!active) resetHoldUI();
+
+      // Goal
+      els.goalSelect.value = String(state.goalDays);
+      if(active){
+        const elapsedDays = msToDays(now - state.streakStartMs);
+        const pct = Math.max(0, Math.min(1, elapsedDays / state.goalDays));
+        els.goalProgress.style.width = `${Math.floor(pct*100)}%`;
+
+        const remainingDays = Math.max(0, state.goalDays - elapsedDays);
+        els.goalLeft.textContent = `${remainingDays.toFixed(1)} days remaining`;
+        const eta = new Date(state.streakStartMs + state.goalDays*24*60*60*1000);
+        els.goalEta.textContent = `Goal date: ${eta.toLocaleDateString()}`;
+        els.goalPill.textContent = pct >= 1 ? "Goal achieved 🎯" : `${Math.floor(pct*100)}%`;
+      }else{
+        els.goalProgress.style.width = "0%";
+        els.goalLeft.textContent = "Start a streak to begin";
+        els.goalEta.textContent = "—";
+        els.goalPill.textContent = `${state.goalDays}-day goal`;
+      }
+
+      // Restore pending reason UI
+      clearReasonUI();
+      if(state.pendingReason){
+        const match = els.reasons.querySelector(`.chip[data-reason="${CSS.escape(state.pendingReason)}"]`);
+        if(match) match.classList.add("selected");
+      }
+      if(document.activeElement !== els.note){
+        els.note.value = state.pendingNote || "";
+      }
+
+      // History
+      els.history.innerHTML = "";
+      els.emptyHistory.style.display = state.history.length ? "none" : "block";
+
+      for(const e of state.history.slice(0, 40)){ // limit to keep UI snappy
+        const li = document.createElement("li");
+
+        const left = document.createElement("div");
+        left.innerHTML = `
+          <div class="histMain">${formatDuration(e.durationMs)}${e.reason ? ` • ${e.reason}` : ""}</div>
+          <div class="histMeta">${formatDateTime(e.startMs)} → ${formatDateTime(e.endMs)}</div>
+          ${e.note ? `<div class="histNote">${escapeHtml(e.note)}</div>` : ""}
+        `;
+
+        const right = document.createElement("div");
+        right.className = "histMeta";
+        right.textContent = "";
+
+        li.appendChild(left);
+        li.appendChild(right);
+        els.history.appendChild(li);
+      }
+
+      // Chart
+      drawChart();
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    // ---------- Wire buttons ----------
+    els.quitBtn.addEventListener("click", startStreak);
+    els.undoBtn.addEventListener("click", undoLastRelapse);
+    els.resetBtn.addEventListener("click", resetAll);
+    els.exportBtn.addEventListener("click", exportJSON);
+
+    // initial render + refresh current streak every 20s
+    render();
+    setInterval(()=>{
+      const s = loadState();
+      if(s.streakStartMs) render();
+    }, 20000);
+  </script>
+</body>
+</html>
